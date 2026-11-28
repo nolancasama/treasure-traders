@@ -42,8 +42,18 @@ hand-playing it on a real Chromebook.
 - **Tests:** `npm run typecheck`; `npm test` (unit, including camera sight lines,
   navigation, gate settlement, seated support, chest contacts, fish trajectories,
   bridge rope endpoints and the geometry z-fight audit in `town/zfight.test.ts`).
-  `npm run e2e`; `npm run e2e:short`,
-  `npm run e2e:campaign`. Campaign screenshots land in `.tmp/shots/game/`.
+  `npm run e2e` is Tier 1 (short, boot and fast UI/world gallery checks);
+  `npm run e2e:short` runs short/boot only. `npm run e2e:campaign` runs the long
+  campaigns in Tier 4; `npm run e2e:full` runs all tiers. Campaign screenshots
+  land in `.tmp/shots/game/`. All browser scripts build inside the machine-wide
+  lock and record `.tmp/test-runs.jsonl`; unchanged kit support is vendored in
+  `tests/support/`. See `AGENTS.md` for the test map and machine workflow.
+  Hardware Chromium is the default, SwiftShader only via `CB_SWIFTSHADER=1`
+  or `e2e:compat`. Main preview is 4183 (worktree 4283), shots 4184 (4284);
+  `PREVIEW_PORT` overrides either. Global setup verifies local build identity
+  and logs the renderer; `BASE_URL` retains external-server mode. One worker;
+  `PW_WORKERS=2` is not eligible without a recorded benchmark.
+  Accepted 2026-11-28: Tier 1 (`npm run e2e`, 135 tests) passed 135/135 in 1291 s (21.5 min), 1 worker, avg machine CPU 39.4%, renderer ANGLE NVIDIA GeForce GTX 1080 D3D11 (record in `.tmp/test-runs.jsonl`). Desktop benchmark, not a Chromebook figure.
   `npm run e2e:gate` exercises the school unlock animation and effective collision.
   `tests/e2e/game.collision.spec.ts` drives the bridge, harbor chest, stage steps and E
   with real keys and taps; it fails against the old bridge and chest colliders.
@@ -57,7 +67,10 @@ hand-playing it on a real Chromebook.
 - **Debug menu:** Ctrl+Alt+D, on the title or in play. Jumps to any chapter or unlocks them
   all, by rewriting the save and reloading.
 - **Review galleries:** `?gallery=items|people|ui|world`; `npm run shots` renders them to
-  `.tmp/shots/`. `tests/shots/perf.spec.ts` measures relative frame cost.
+  `.tmp/shots/`. `npm run e2e:visual` exposes the same shots config plus
+  `tests/visual/`; `npm run e2e:perf` runs `tests/perf/perf.spec.ts` for desktop
+  frame cost. No E2E spec was moved to visual because all assert functionality.
+  `npm run test:kit` checks the reusable lock and server identity kit.
 - **Fix review harness:** controller-owned `npm run shots:fixes` produces paired
   PNG/JSON evidence in `.tmp/shots/fixes/1366x768/` and `1280x800/`. It waits for
   rendered fixture state; unmet setup reports `HARNESS_PRECONDITION_FAILED`.
@@ -98,8 +111,9 @@ No delegated work is in flight.
 - The z-fight audit covers static geometry with empty chest slots. Filled chest slots
   have overlaps inherited from the item models, left alone because the slots were to
   stay unchanged; they show no flicker in the still frames reviewed.
-- Real microphones, real TTS voices and real Chromebook GPUs are untested: everything
-  so far ran headless under SwiftShader, which says nothing absolute about frame rate.
+- Real microphones, real TTS voices and real Chromebook GPUs remain untested.
+  Earlier browser runs used SwiftShader; the hardware Chromium default is accepted (GTX 1080 logged). Desktop FPS cannot estimate
+  Chromebook performance.
 - Chapter 1 has not been hand-played in a real browser yet (the e2e plays it with real
   clicks/keys/taps, and the screenshots were reviewed).
 - Wide review views reach roughly 100 draw calls; the follow view is lower. If a

@@ -1,9 +1,9 @@
 import { test } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
-import { openGallery } from "./helpers";
+import { openGallery } from "../shots/helpers";
 
-// Relative frame cost under SwiftShader, for before/after comparison only:
-// software rendering says nothing absolute about a real Chromebook GPU.
+// Desktop frame cost (GTX 1080), never a Chromebook performance estimate.
+// SwiftShader runs are compatibility checks only; do not quote their FPS.
 // PERF_LABEL names the output file in .tmp/shots/perf/.
 const label = process.env.PERF_LABEL ?? "current";
 const views = [
@@ -26,6 +26,7 @@ const results: Record<string, unknown> = {};
 for (const { view, chapter, chest } of views) {
   test(`frame cost: ${view}`, async ({ page }) => {
     await openGallery(page, "world", `&view=${view}&chapter=${chapter}&chest=${chest}`);
+    // timed-mechanic: fixed benchmark warm-up before the eight-second sample.
     await page.waitForTimeout(1500);
     const measured = await page.evaluate(() => new Promise<{ frames: number; ms: number }>(resolve => {
       const start = performance.now();

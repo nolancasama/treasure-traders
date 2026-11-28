@@ -867,3 +867,34 @@ The teacher's list of 22 problems, reviewed against the source before work began
   position, yaw, home status and visibility for the controller's gameplay shots;
   no new state machine is introduced. Added E2E checks and screenshot captures
   are controller-run; implementation does not claim visual acceptance.
+
+## 2026-11-28 - Machine-wide browser testing workflow
+
+- Adopt the accepted testing kit unchanged in `tests/support/`, following the
+  Magic Stationery pilot. Browser scripts take the machine-wide lock before
+  building and append run records to `.tmp/test-runs.jsonl`. Global setup checks
+  the current build identity before logging the actual WebGL renderer.
+- Hardware Chromium (`channel: "chromium"`) is the default. SwiftShader requires
+  `CB_SWIFTSHADER=1` (or `e2e:compat`). Rejected alternative: SwiftShader as a
+  Chromebook proxy; software rendering cannot estimate the physical device's
+  performance. FPS here is a desktop GTX 1080 benchmark; Chromebook performance
+  remains unmeasured.
+- Main/shot preview ports remain 4183/4184, with worktree ports 4283/4284 and
+  `PREVIEW_PORT` overrides. Preserve external-server `BASE_URL` mode, skipping
+  local build identity comparison for explicitly external servers.
+- Tier 1 `e2e` selects the short project, the functional boot check and fast
+  gallery UI/world assertions (including triangle/draw-call budgets). Visual
+  review uses the separate shots config; FPS collection moves from
+  `tests/shots/perf.spec.ts` to `tests/perf/perf.spec.ts`. No E2E spec moves to
+  visual: all retain functional assertions alongside their screenshots.
+- Tier 4 includes the long campaigns and school-gate project. Preserve their
+  project isolation, touch setting, disabled traces, existing timeouts/retries,
+  viewport and failure evidence; the 2026-10-28 progress-wait decisions still
+  apply. `e2e:campaign`, `e2e:gate`, `e2e:short`, `shots` and `shots:fixes` remain
+  available through the lock. This supersedes the former meaning of `e2e` as
+  every campaign; `e2e:full` now owns full regression.
+- Keep one worker. `PW_WORKERS=2` is not eligible without a qualifying recorded
+  benchmark. Accepted 2026-11-28: Tier 1 (`npm run e2e`, 135 tests) passed 135/135 in 1291 s (21.5 min), 1 worker, avg machine CPU 39.4%, renderer ANGLE NVIDIA GeForce GTX 1080 D3D11 (record in `.tmp/test-runs.jsonl`). Desktop benchmark, not a Chromebook figure.
+- The kit uses explicit `.ts` imports. Enable `allowImportingTsExtensions` only
+  on the existing no-emit build/typecheck commands, leaving the shared kit and
+  emitted production code unchanged. No dependencies or gameplay code change.
