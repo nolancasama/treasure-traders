@@ -120,7 +120,7 @@ async function tapTo(page: Page, target: Point & { y?: number }) {
 }
 
 for (const viewport of [{ width: 1366, height: 768 }, { width: 1280, height: 800 }]) {
-  test.describe(`${viewport.width}x${viewport.height} district fixes`, () => {
+  test.describe(`${viewport.width}x${viewport.height} district fixes`, { tag: viewport.width === 1280 ? '@slow' : [] }, () => {
     test.use({ viewport });
     test("real gameplay scenery evidence", async ({ page }) => {
       await start(page, 5, { x: -60.9, z: 0 });
@@ -228,7 +228,7 @@ test("rope blocks real keyboard and redirects taps from both sides, with chest a
   });
 });
 
-for (const continued of [false, true]) test(`talk to Lily and Sara with real input after ${continued ? "saved Continue" : "New Game"}`, async ({ page }) => {
+for (const continued of [false, true]) test(`talk to Lily and Sara with real input after ${continued ? "saved Continue" : "New Game"}`, { tag: continued ? [] : '@slow' }, async ({ page }) => {
   test.setTimeout(240_000);
   if (continued) await start(page, 2, { x: 28, z: 4 });
   else {

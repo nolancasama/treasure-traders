@@ -12,8 +12,9 @@ Every browser run must use the npm scripts, which acquire the machine-wide lock 
 
 | Tier / check | Command | Scope |
 | --- | --- | --- |
-| 1 Functional | `npm run e2e` | `chromebook-short` plus `functional` boot check in `tests/e2e/`, and fast `functional-gallery` UI/world assertions |
-| Short only | `npm run e2e:short` | `chromebook-short` plus `functional`, excluding campaigns and school-gate |
+| 1 Functional | `npm run e2e` | Routine `chromebook-short`, `functional` boot and `functional-gallery` UI/world assertions, excluding `@slow` |
+| Slow functional | `npm run e2e:slow` | The `@slow` cases from those same projects |
+| Short only | `npm run e2e:short` | Routine `chromebook-short` plus `functional`, excluding slow cases, campaigns and school-gate |
 | 2 Visual | `npm run e2e:visual` | Shots config on 4184: `tests/shots/` and `tests/visual/` |
 | 3 Performance | `npm run e2e:perf` | `tests/perf/` |
 | 4 Full regression | `npm run e2e:full` | All tiers, including campaigns, school-gate and `tests/soak/` |
@@ -33,15 +34,15 @@ Spec names below are relative to `tests/` and include `.spec.ts`.
 | Spec | Coverage | Source areas |
 | --- | --- | --- |
 | `e2e/smoke.spec.ts` | Boot and page errors | `src/App.tsx`, `src/main.tsx` |
-| `e2e/game.spec.ts` | Contradictions, speech fallback, saves, replay, pointer/keyboard/touch | `src/game/`, `src/input/`, `src/audio/`, `src/ui/` |
+| `e2e/game.spec.ts` | Contradictions, speech fallback, saves, replay, pointer/keyboard/touch; chapter replay is slow | `src/game/`, `src/input/`, `src/audio/`, `src/ui/` |
 | `e2e/game.chapter5.spec.ts` | Pickup camera recovery and real NPC click | `src/game/runtime.ts`, `src/scene/cameraRig.ts`, `WorldCamera.tsx`, `WorldController.tsx` |
 | `e2e/game.collision.spec.ts` | Bridge, chest, stairs, interaction range, dialogue input suppression | `src/game/world/`, `src/input/`, `src/scene/WorldController.tsx` |
-| `e2e/game.district-fixes.spec.ts` | District headings, ropes, vendor access, scenery evidence | `src/game/world/layout.ts`, `src/scene/cameraRig.ts`, `town/`, `models/`, `src/input/` |
+| `e2e/game.district-fixes.spec.ts` | District headings, ropes, vendor access, scenery evidence; New Game Lily/Sara dialogue and 1280x800 cases are slow | `src/game/world/layout.ts`, `src/scene/cameraRig.ts`, `town/`, `models/`, `src/input/` |
 | `e2e/game.intro-timing.spec.ts` | Intro/skip reveals mission | `src/game/flow/`, `runtime.ts`, `src/audio/`, `src/ui/` |
-| `e2e/game.prompt-bye.spec.ts` | Ask/answer layout and real dismissal in both speech modes | `src/ui/prompts.tsx`, `prompts.css`, `src/game/logic/speechJudge.ts` |
+| `e2e/game.prompt-bye.spec.ts` | Ask/answer layout and real dismissal in both speech modes; 1280x800 cases are slow | `src/ui/prompts.tsx`, `prompts.css`, `src/game/logic/speechJudge.ts` |
 | `e2e/game.reported-fixes.spec.ts` | Camera, Continue input/TTS, library collision, debug unlocks | `src/scene/cameraRig.ts`, `src/input/`, `src/audio/`, `src/game/world/`, `src/dev/`, `src/ui/` |
-| `e2e/game.scenery-fixes.spec.ts` | Painter/scenery framing, doorway input, chest/campaign invariants | `src/scene/models/`, `town/`, `cameraRig.ts`, `src/game/world/`, `runtime.ts` |
-| `e2e/game.unlock-animations.spec.ts` | Animation order, camera hold, navigation opening, wheel motion | `src/game/runtime.ts`, `flow/`, `world/`, `src/scene/town/`, `cameraRig.ts` |
+| `e2e/game.scenery-fixes.spec.ts` | Painter/scenery framing, doorway input, chest/campaign invariants; 1280x800 cases are slow | `src/scene/models/`, `town/`, `cameraRig.ts`, `src/game/world/`, `runtime.ts` |
+| `e2e/game.unlock-animations.spec.ts` | Animation order, camera hold, navigation opening, wheel motion; all viewport cases are slow | `src/game/runtime.ts`, `flow/`, `world/`, `src/scene/town/`, `cameraRig.ts` |
 | `e2e/game.school-gate.spec.ts` | Full school unlock and real tap/keyboard crossing (Tier 4) | `src/game/flow/`, `world/`, `src/scene/town/`, `cameraRig.ts` |
 | `e2e/game.mic-free.campaign.spec.ts` | Full campaign, ending/free roam, geometry budgets (Tier 4) | `src/game/`, `src/ui/`, `src/scene/` |
 | `e2e/game.speech.campaign.spec.ts` | Full stubbed-speech campaign, coaching, rescue, fallback (Tier 4) | `src/audio/`, `src/game/`, `src/ui/` |
@@ -53,9 +54,9 @@ Spec names below are relative to `tests/` and include `.spec.ts`.
 | `perf/perf.spec.ts` | Desktop frame cost across gallery views | `src/dev/`, `src/scene/` |
 | `support/kit.selftest.mjs` | Lock serialization/recovery/timeouts, identity checks | `tests/support/` |
 
-All existing E2E specs retain functional assertions even when producing images, so they remain in Tier 1. Triangle/draw-call checks remain functional. Only `shots/perf.spec.ts` moved to `perf/perf.spec.ts`, because it exclusively collects frame-cost measurements.
+All existing E2E specs retain functional assertions even when producing images; their cases remain in routine or slow functional coverage. Triangle/draw-call checks remain functional. Only `shots/perf.spec.ts` moved to `perf/perf.spec.ts`, because it exclusively collects frame-cost measurements.
 
-Run **all Tier 1** after changes to shared/core systems: game loop/runtime, flow, rules/content, save/progress, input, speech/audio, scene loading, renderer/camera, shared UI shell, world/collision/navigation, build configuration or browser setup. Speech or progression changes also require `e2e:campaign`; school-gate or progression changes also require `e2e:gate`. Keep the separate long-run projects, existing timeouts and progress-sensitive waits.
+Run **all Tier 1 and `e2e:slow`** after changes to shared/core systems: game loop/runtime, flow, rules/content, save/progress, input, speech/audio, scene loading, renderer/camera, shared UI shell, world/collision/navigation, build configuration or browser setup. Also run `e2e:slow` for changes to unlock animations/camera, chapter replay/save slots, district dialogue entry, or scenery supports. Speech or progression changes also require `e2e:campaign`; school-gate or progression changes also require `e2e:gate`. Keep the separate long-run projects, existing timeouts and progress-sensitive waits.
 
 One worker is the default. **PW_WORKERS=2 is not eligible here:** no qualifying benchmark is recorded. Do not benchmark without a request. Never use more than two workers.
 

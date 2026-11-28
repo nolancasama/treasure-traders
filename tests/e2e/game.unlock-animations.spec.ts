@@ -35,7 +35,7 @@ const CASES = [
 ];
 
 for (const viewport of [{ width: 1366, height: 768 }, { width: 1280, height: 800 }]) for (const c of CASES) {
-  test(`${c.name} unlock plays on camera at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+  test(`${c.name} unlock plays on camera at ${viewport.width}x${viewport.height}`, { tag: '@slow' }, async ({ page }) => {
     test.setTimeout(12 * 60_000);
     await page.setViewportSize(viewport);
     const dir = `.tmp/shots/unlock/${viewport.width}x${viewport.height}`;

@@ -40,9 +40,18 @@ export const shot = async (page: Page, name: string) => {
 };
 
 export async function openGame(page: Page, micFree = true) {
+  // The mic-free switch moved from the title screen to the debug menu (8bf6e61), so seed the
+  // saved setting instead. Only on the first load of the page, so tests that reload to check
+  // persisted settings keep what the game saved.
+  await page.addInitScript(enabled => {
+    if (sessionStorage.getItem("tt.e2e.settings-seeded")) return;
+    sessionStorage.setItem("tt.e2e.settings-seeded", "1");
+    let saved: Record<string, unknown> = {};
+    try { saved = JSON.parse(localStorage.getItem("tt.settings.v1") ?? "{}") ?? {}; } catch { saved = {}; }
+    localStorage.setItem("tt.settings.v1", JSON.stringify({ ...saved, micFree: enabled }));
+  }, micFree);
   await page.goto("/?e2e=1&seed=101&coach=off");
   await expect(page.getByTestId("title-screen")).toBeVisible();
-  await page.getByTestId("title-mic-free").setChecked(micFree);
   await page.getByTestId("title-new").click();
 }
 

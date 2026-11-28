@@ -53,7 +53,7 @@ hand-playing it on a real Chromebook.
   `PREVIEW_PORT` overrides either. Global setup verifies local build identity
   and logs the renderer; `BASE_URL` retains external-server mode. One worker;
   `PW_WORKERS=2` is not eligible without a recorded benchmark.
-  Accepted 2026-11-28: Tier 1 (`npm run e2e`, 135 tests) passed 135/135 in 1291 s (21.5 min), 1 worker, avg machine CPU 39.4%, renderer ANGLE NVIDIA GeForce GTX 1080 D3D11 (record in `.tmp/test-runs.jsonl`). Desktop benchmark, not a Chromebook figure.
+  The former Tier 1 passed 135/135 in 1291 s (21.5 min) on 2026-11-28, 1 worker, avg machine CPU 39.4%, renderer ANGLE NVIDIA GeForce GTX 1080 D3D11 (record in `.tmp/test-runs.jsonl`). Desktop benchmark, not a Chromebook figure. The split now lists 115 routine `npm run e2e` cases and 20 `npm run e2e:slow` cases, with no overlap; controller acceptance and timing of the new Tier 1 are pending. `npm run e2e:full` retains both groups and campaigns. After the slow split (2026-11-28): routine `npm run e2e` is 115 tests in 11.3 min (683 s, avg machine CPU 32%); 20 slow tests run with `npm run e2e:slow` and in `e2e:full`. One load flake (`game.collision.spec.ts:169`, harbor chest tap) passed alone on GPU and SwiftShader. Test helpers seed the mic-free setting through `tt.settings.v1` because the title-screen toggle moved to the debug menu (8bf6e61).
   `npm run e2e:gate` exercises the school unlock animation and effective collision.
   `tests/e2e/game.collision.spec.ts` drives the bridge, harbor chest, stage steps and E
   with real keys and taps; it fails against the old bridge and chest colliders.

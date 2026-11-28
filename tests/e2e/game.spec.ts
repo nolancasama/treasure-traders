@@ -60,7 +60,7 @@ test.describe("SPEC 14 playable integration", () => {
     expect(restored.position.yaw).toBeCloseTo(stored.position.yaw, 3);
   });
 
-  test("chapter replay starts a different seeded canonical puzzle, uses its own slot and returns to chapters", async ({ page }) => {
+  test("chapter replay starts a different seeded canonical puzzle, uses its own slot and returns to chapters", { tag: '@slow' }, async ({ page }) => {
     await openGame(page);
     await play(page, { until: state => state.game?.chapter === 3 && !state.busy && !state.presentation.card && !state.presentation.beat && !state.presentation.tip });
     const campaign = await page.evaluate(() => localStorage.getItem("tt.save.v1"));

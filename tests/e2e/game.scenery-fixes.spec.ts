@@ -95,7 +95,7 @@ const STALL_VIEWS = [
 ] as const;
 
 for (const viewport of [{ width: 1366, height: 768 }, { width: 1280, height: 800 }]) {
-  test.describe(`${viewport.width}x${viewport.height} gameplay scenery`, () => {
+  test.describe(`${viewport.width}x${viewport.height} gameplay scenery`, { tag: viewport.width === 1280 ? '@slow' : [] }, () => {
     test.use({ viewport });
 
     for (const id of ["ken", "leo"] as const) {

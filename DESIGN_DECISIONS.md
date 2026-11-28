@@ -898,3 +898,24 @@ The teacher's list of 22 problems, reviewed against the source before work began
 - The kit uses explicit `.ts` imports. Enable `allowImportingTsExtensions` only
   on the existing no-emit build/typecheck commands, leaving the shared kit and
   emitted production code unchanged. No dependencies or gameplay code change.
+
+## 2026-11-28 - Separate slow functional tests
+
+- Tag measured long cases (chapter replay, New Game Lily/Sara dialogue, and
+  school and bridge unlock animations) and independently generated 1280x800
+  viewport duplicates as `@slow`. Keep the 1366x768 cases in routine coverage
+  except for the measured long unlock animations. Tests and assertions are unchanged.
+- `e2e` excludes the tags, `e2e:slow` selects them through the same locked
+  projects, and `e2e:full` remains unfiltered. List-only verification gives
+  115 routine and 20 slow tests, disjoint and totaling the original 135.
+  Controller-owned browser acceptance and the new runtime remain pending.
+- Run slow coverage for the affected areas and all shared/core changes, as
+  specified in AGENTS.md. No gameplay state machine or acceptance check changes.
+
+## 2026-11-28 - E2E helpers seed mic-free instead of clicking the title toggle
+
+- Commit 8bf6e61 moved the mic-free switch from the title screen into the debug menu, so `openGame()` and the
+  mic-free campaign hung for 15 minutes per test on the missing `title-mic-free` checkbox. They now seed
+  `micFree` into `tt.settings.v1` with an init script on the first page load only (reloads keep what the game
+  saved). Rejected: driving the debug menu, which couples every test to a debug-only UI.
+- Result: the two previously hanging tests pass in 56 s; routine Tier 1 is 114/115 + 1 load flake that passes alone.

@@ -8,13 +8,20 @@ test.describe("SPEC 14 playable integration", () => {
   test("full mic-free campaign, ending, free roam and renderer budgets in all five districts", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(String(error)));
+    // Mic-free moved from the title screen to the debug menu (8bf6e61): seed the saved setting on first load.
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem("tt.e2e.settings-seeded")) return;
+      sessionStorage.setItem("tt.e2e.settings-seeded", "1");
+      let saved: Record<string, unknown> = {};
+      try { saved = JSON.parse(localStorage.getItem("tt.settings.v1") ?? "{}") ?? {}; } catch { saved = {}; }
+      localStorage.setItem("tt.settings.v1", JSON.stringify({ ...saved, micFree: true }));
+    });
     await page.goto("/?e2e=1&seed=101&coach=off");
     await expect(page.getByTestId("title-screen")).toBeVisible();
     await shot(page, "title-1366x768");
     await page.setViewportSize({ width: 1280, height: 800 });
     await shot(page, "title-1280x800");
     await page.setViewportSize({ width: 1366, height: 768 });
-    await page.getByTestId("title-mic-free").check();
     await page.getByTestId("title-new").click();
     const districts = new Set<string>();
     const captures = new Set<string>();

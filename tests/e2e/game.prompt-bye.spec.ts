@@ -67,7 +67,7 @@ async function checkLayout(page: Page, micFree: boolean) {
 }
 
 for (const viewport of [{ width: 1366, height: 768 }, { width: 1280, height: 800 }]) {
-  test.describe(`${viewport.width}x${viewport.height} Bye`, () => {
+  test.describe(`${viewport.width}x${viewport.height} Bye`, { tag: viewport.width === 1280 ? '@slow' : [] }, () => {
     test.use({ viewport });
     for (const kind of ["ask", "answer"] as const) for (const micFree of [false, true]) {
       test(`${kind}, ${micFree ? "mic-free" : "mic"}: centered pill closes with real input`, async ({ page }) => {
